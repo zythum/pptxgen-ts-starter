@@ -41,6 +41,18 @@ npm install
 
 与其只对 AI 说“帮我做一个 PPT”，不如先提供一份清晰的 brief。本模板适合让 AI 在当前仓库中创建可编辑、由代码生成的 PowerPoint 幻灯片，而不是截图或静态 HTML。
 
+### 最省事：让 AI 自己脚手架
+
+安装一次配套 skill：
+
+```bash
+npx skills add zythum/pptxgen-ts-starter-skill -g
+```
+
+之后一句「做个 PPT，主题是 X」就够了。该 skill 会脚手架本模板、执行 `npm install`，然后把工作交接给模板自带的 skills。它只负责引导起步，设计工作全部发生在生成的工程内部。
+
+想自己掌控流程，或想递交一份更完整的 brief？继续往下看。
+
 ### 最简单的启动方式
 
 ```text
@@ -192,6 +204,16 @@ pptxgen-ts-starter/
 - **`design`** — 设计指南：七阶段契约（澄清、调研决策、大纲、规格、组合/视觉作为逐页耦合阶段、QA）以及模板与主题（样式、调色板、排版、核心/注册布局、密度、叙事）。
 
 技能按需加载 — 参见 [AGENTS.md](AGENTS.md#skills) 了解何时及如何使用。
+
+### 想从零开始一个项目？
+
+上面两个技能只在**已脚手架好的工程内部**生效。若想从一句需求直接得到可运行的工程，安装配套的前门 skill：
+
+```bash
+npx skills add zythum/pptxgen-ts-starter-skill -g
+```
+
+它位于独立仓库 [**pptxgen-ts-starter-skill**](https://github.com/zythum/pptxgen-ts-starter-skill) —— 放在独立仓是为了让本模版不携带任何「仅用于分发」的文件 —— 唯一的职责是脚手架本模板、执行 `npm install`，然后交接给上面两个技能。
 
 ## Agent 指南
 

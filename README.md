@@ -41,6 +41,18 @@ npm install
 
 This starter works best when you give an AI assistant a clear brief instead of only asking it to “make a PPT.” The prompt should describe the audience, purpose, content, visual direction, and delivery requirements. The AI should then create editable, code-generated PowerPoint slides in this repository—not screenshots or static HTML.
 
+### Easiest: let the AI scaffold it for you
+
+Install the companion skill once:
+
+```bash
+npx skills add zythum/pptxgen-ts-starter-skill -g
+```
+
+After that a plain request — _“做个 PPT，主题是 X”_ / _“make a deck about X”_ — is enough. The skill scaffolds this template, runs `npm install`, and hands off to the template's own skills. It only bootstraps; all design work still happens inside the generated project.
+
+Prefer to drive it yourself, or want to hand over a fuller brief? Read on.
+
 ### The simplest prompt
 
 ```text
@@ -194,6 +206,16 @@ Start customizing:
 - **`design`** — design guidance: a seven-stage contract (clarify, research decision, outline, spec, compose/visuals as a per-slide coupled phase, QA) plus templates & themes (styles, palettes, typography, core/registered layouts, density, narrative).
 
 Skills are loaded on demand — see the [AGENTS.md](AGENTS.md#skills) guide for when and how to use each one.
+
+### Creating a project from scratch?
+
+The two skills above only apply **inside** a scaffolded project. To go from a bare request straight to a working project, install the companion front-door skill:
+
+```bash
+npx skills add zythum/pptxgen-ts-starter-skill -g
+```
+
+It lives in [**pptxgen-ts-starter-skill**](https://github.com/zythum/pptxgen-ts-starter-skill) — a separate repository, so this template stays free of distribution-only files — and its only job is to scaffold this template, run `npm install`, and hand off to the two skills above.
 
 ## Agent Guide
 

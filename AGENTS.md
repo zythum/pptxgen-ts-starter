@@ -227,6 +227,12 @@ npx tsx scripts/image-tool.ts --image photo.png --crop 16:9 --resize 624x351 --o
 - [pptxgenjsx](.agents/skills/pptxgenjsx/SKILL.md) — Component API reference. Use when authoring slide components.
 - [design](.agents/skills/design/SKILL.md) — Design guidance: seven-stage workflow with per-slide visual preflight before coordinates, core/registered layouts, templates, and QA. Use when planning a deck, choosing styles/colors/typography, or running pre-delivery QA.
 
+Both apply **inside** a scaffolded project. The front-door skill that bootstraps one
+(scaffold → `npm install` → hand off) deliberately lives in a separate repository so
+this template stays free of distribution-only files:
+
+- [pptxgen-ts-starter-skill](https://github.com/zythum/pptxgen-ts-starter-skill) — install with `npx skills add zythum/pptxgen-ts-starter-skill -g`
+
 ## CLI Tools
 
 ### `scripts/estimate-text.ts` — Text measurement

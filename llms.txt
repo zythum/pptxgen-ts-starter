@@ -33,6 +33,7 @@ pptxgen-ts-starter/
 
 - [pptxgenjsx SKILL.md](.agents/skills/pptxgenjsx/SKILL.md) — Complete skill for creating and editing PPTX slides using JSX + pptxgenjs
 - [design SKILL.md](.agents/skills/design/SKILL.md) — Design workflow (clarify, research decision, outline, spec, compose/visuals as a per-slide coupled phase, QA) and design knowledge (styles, palettes, typography, core/registered layouts, density, narrative)
+- Front door (separate repo) — `npx skills add zythum/pptxgen-ts-starter-skill -g` scaffolds this template, runs `npm install`, then hands off to the two skills above: https://github.com/zythum/pptxgen-ts-starter-skill
 
 ## NPM Scripts
 
