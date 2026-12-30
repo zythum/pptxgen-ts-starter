@@ -6,8 +6,9 @@ dist/
 build/
 lib/
 
-# Generated PPTX
-output/*.pptx
+# Generated deck artifacts (npm run generate / npm run screenshot)
+output/*
+!output/.gitkeep
 
 # IDE / Editor
 .idea/

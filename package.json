@@ -16,22 +16,23 @@
   "scripts": {
     "dev": "tsx scripts/dev-server.ts src/ppt.tsx --open",
     "generate": "tsx scripts/generate-pptx.ts src/ppt.tsx -o output/presentation.pptx",
+    "screenshot": "tsx scripts/screenshot-pptx.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "format": "oxfmt"
   },
   "dependencies": {
-    "@silurus/ooxml": "^0.75.5",
+    "@silurus/ooxml": "^0.92.0",
     "@zythum02/pptxgenjsx": "^0.1.6",
     "color": "^5.0.3",
     "jszip": "^3.10.1",
     "pptxgenjs": "^4.0.1"
   },
   "devDependencies": {
-    "@napi-rs/canvas": "^1.0.3",
+    "@napi-rs/canvas": "^1.2.1",
     "@types/node": "^24.13.3",
     "arg": "^5.0.2",
-    "oxfmt": "^0.62.0",
+    "oxfmt": "^0.85.0",
     "oxlint": "^1.77.0",
     "sharp": "^0.35.3",
     "tsx": "^4.23.7",

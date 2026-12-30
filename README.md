@@ -145,7 +145,8 @@ pptxgen-ts-starter/
 │   ├── dev-server.ts      # dev server with browser preview
 │   ├── estimate-text.ts   # measure rendered text height (prevent overflow)
 │   ├── generate-pptx.ts   # CLI .pptx builder
-│   └── image-tool.ts      # query image metadata, crop, resize
+│   ├── image-tool.ts      # query image metadata, crop, resize
+│   └── screenshot-pptx.ts # rasterize .pptx → slide images / one long image
 ├── src/
 │   ├── ppt.tsx            # deck entry — compose slides here
 │   ├── slides/            # one file per slide: 01-title.tsx, 02-*.tsx …
@@ -172,13 +173,14 @@ pptxgen-ts-starter/
 
 The starter contains the following npm scripts:
 
-| Command             | Action                                                          |
-| ------------------- | --------------------------------------------------------------- |
-| `npm run dev`       | Dev server at `localhost:5173` (refresh browser to see changes) |
-| `npm run generate`  | Build `output/presentation.pptx`                                |
-| `npm run typecheck` | Type check, no emit                                             |
-| `npm run lint`      | Lint with oxlint                                                |
-| `npm run format`    | Format with oxfmt                                               |
+| Command              | Action                                                            |
+| -------------------- | ----------------------------------------------------------------- |
+| `npm run dev`        | Dev server at `localhost:5173` (refresh browser to see changes)   |
+| `npm run generate`   | Build `output/presentation.pptx`                                  |
+| `npm run screenshot` | Screenshot `.pptx` as JPEG slides or one long image (`-- --long`) |
+| `npm run typecheck`  | Type check, no emit                                               |
+| `npm run lint`       | Lint with oxlint                                                  |
+| `npm run format`     | Format with oxfmt                                                 |
 
 ### CLI Tools
 
@@ -187,6 +189,7 @@ Utility scripts help verify slide layout and derive design tokens before generat
 - **`scripts/estimate-text.ts`** — measure rendered text height to prevent overflow
 - **`scripts/image-tool.ts`** — query image metadata, crop, or resize images
 - **`scripts/color-tool.ts`** — derive palette variants (lighten / darken / desaturate) and check WCAG contrast ratios
+- **`scripts/screenshot-pptx.ts`** — rasterize the generated `.pptx` into slide images or one long image (share the deck, or let a multimodal agent visually verify the real output)
 
 See [AGENTS.md](AGENTS.md#cli-tools) for full usage details and examples.
 

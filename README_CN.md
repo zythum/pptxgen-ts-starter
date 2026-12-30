@@ -143,7 +143,8 @@ pptxgen-ts-starter/
 │   ├── dev-server.ts      # 开发服务器，浏览器预览
 │   ├── estimate-text.ts   # 测量渲染文本高度（防止溢出）
 │   ├── generate-pptx.ts   # CLI .pptx 构建器
-│   └── image-tool.ts      # 查询图片元数据、裁剪、缩放
+│   ├── image-tool.ts      # 查询图片元数据、裁剪、缩放
+│   └── screenshot-pptx.ts # 将 .pptx 栅格化为单页图片 / 长图
 ├── src/
 │   ├── ppt.tsx            # 入口文件 — 在此组合所有幻灯片
 │   ├── slides/            # 每个幻灯片一个文件：01-title.tsx、02-*.tsx …
@@ -170,13 +171,14 @@ pptxgen-ts-starter/
 
 本模板包含以下 npm 脚本：
 
-| 命令                | 作用                                                    |
-| ------------------- | ------------------------------------------------------- |
-| `npm run dev`       | 开发服务器运行在 `localhost:5173`（刷新浏览器查看更改） |
-| `npm run generate`  | 构建 `output/presentation.pptx`                         |
-| `npm run typecheck` | 类型检查，不输出文件                                    |
-| `npm run lint`      | 使用 oxlint 进行代码检查                                |
-| `npm run format`    | 使用 oxfmt 进行代码格式化                               |
+| 命令                 | 作用                                                    |
+| -------------------- | ------------------------------------------------------- |
+| `npm run dev`        | 开发服务器运行在 `localhost:5173`（刷新浏览器查看更改） |
+| `npm run generate`   | 构建 `output/presentation.pptx`                         |
+| `npm run screenshot` | 将 `.pptx` 截图为 JPG 单页或长图（加 `-- --long`）      |
+| `npm run typecheck`  | 类型检查，不输出文件                                    |
+| `npm run lint`       | 使用 oxlint 进行代码检查                                |
+| `npm run format`     | 使用 oxfmt 进行代码格式化                               |
 
 ### CLI 工具
 
@@ -185,6 +187,7 @@ pptxgen-ts-starter/
 - **`scripts/estimate-text.ts`** — 测量渲染文本高度以防止溢出
 - **`scripts/image-tool.ts`** — 查询图片元数据、裁剪或缩放图片
 - **`scripts/color-tool.ts`** — 派生调色板变体（提亮 / 加深 / 去饱和）并检查 WCAG 对比度
+- **`scripts/screenshot-pptx.ts`** — 将生成的 `.pptx` 栅格化为单页图片或长图（可用于分享产物，或让多模态 Agent 直接看图校验最终输出）
 
 详细用法和示例请参见 [AGENTS.md](AGENTS.md#cli-tools)。
 

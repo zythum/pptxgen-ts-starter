@@ -28,7 +28,8 @@ scripts/
 ├── dev-server.ts            # Dev server — do not modify
 ├── estimate-text.ts         # Measure rendered text height (prevent overflow)
 ├── generate-pptx.ts         # .pptx builder — do not modify
-└── image-tool.ts            # Query image metadata, crop, resize
+├── image-tool.ts            # Query image metadata, crop, resize
+└── screenshot-pptx.ts       # Rasterize .pptx → slide images (JPEG) / one long image
 web/index.html               # Browser PPTX viewer
 .agents/skills/pptxgenjsx/   # Component API reference (loaded on demand)
 .agents/skills/design/       # Design guidance: workflow + templates & themes
@@ -100,6 +101,7 @@ output/                      # Generated .pptx files
 3. **Verify layout** — use `estimate-text.ts` and `image-tool.ts` to prevent text overflow, element overlap, and image distortion (see [Layout Quality Check](#layout-quality-check) below).
 4. Import the slide in `src/ppt.tsx` — use `component: () => import("../slides/NN-name")` and add it inside `<Deck>`.
 5. `npm run dev` → **refresh browser** to preview, or `npm run generate` for `.pptx`.
+6. **Look at the real output** — `npm run screenshot -- --long` (or `--slide 3`) rasterizes the generated `.pptx` to JPEG (or PNG/WebP). If you can read images, open the result and check it visually (see [Visual check](#visual-check--render-the-real-pptx) below).
 
 ### Slide Template
 
@@ -206,6 +208,28 @@ npx tsx scripts/image-tool.ts --image photo.png --crop 16:9 --resize 624x351 --o
 
 **Rule of thumb:** always crop/resize **before** referencing the image in a slide. Never rely on `pptxgenjs` to stretch an image into a mismatched container — PowerPoint handles non-native aspect ratios poorly.
 
+### Visual check — render the real .pptx
+
+`estimate-text.ts` and your own coordinate math are approximations. The ground truth is the rendered deck: `scripts/screenshot-pptx.ts` runs the same renderer as the browser viewer (`@silurus/ooxml/node` + `@napi-rs/canvas`) inside Node and writes image files.
+
+```
+npm run generate                                            # build output/presentation.pptx
+npm run screenshot -- --long                                # whole deck → output/preview/presentation.long.jpg
+npm run screenshot -- --slide 3 -o output/preview/s3.jpg    # one slide, closer look
+npm run screenshot -- --entry src/ppt.tsx --long            # build from JSX + screenshot in one step
+```
+
+With vision, read the produced image and check what coordinate math cannot:
+
+- text clipped at a box edge, wrapped onto an unwanted extra line, or colliding with another element
+- contrast of text against its background / accent color
+- image stretch, wrong crop, invisible image
+- alignment drift between cards, columns, and page numbers
+
+Fonts are registered from `.fonts/` automatically — if a slide uses a family that is not there (and not installed on the system), text silently falls back to a default font and wraps differently than designed. Add the file to `.fonts/` (or `--font path/to/Font.ttf`) before judging layout.
+
+Caveat: the OOXML renderer is a reimplementation, not PowerPoint itself — minor glyph/kerning differences are possible. Treat it as a strong preview, and the `.pptx` as the deliverable.
+
 ## Common Mistakes
 
 | ❌ Wrong                       | ✅ Correct                                                           |
@@ -310,12 +334,41 @@ npx tsx scripts/color-tool.ts --hex 1F2937 --hex F9FAFB --contrast  # WCAG ratio
 ratio + WCAG AA pass flags; add `--json` for structured output
 (`contrast`, `passesAA`, `passesAALarge`).
 
+### `scripts/screenshot-pptx.ts` — Slide images & long image
+
+Rasterize a generated `.pptx` into JPEG (default) / PNG / WebP — one file per slide, or one stitched long image. Used for sharing the deck as images and for visual QA of the real `.pptx` output.
+
+```
+npx tsx scripts/screenshot-pptx.ts                              # all slides → output/preview/slide-XX.jpg
+npx tsx scripts/screenshot-pptx.ts --long                       # one tall image → output/preview/<deck>.long.jpg
+npx tsx scripts/screenshot-pptx.ts -s 3 -o output/s3.jpg        # one slide
+npx tsx scripts/screenshot-pptx.ts --entry src/ppt.tsx --long   # build from JSX, then screenshot
+npx tsx scripts/screenshot-pptx.ts --long --columns 2 --gap 32 --bg F1F1F4 --format jpeg
+```
+
+**Options:**
+
+- `pptx` / `--input <file>` — `.pptx` to render (default: `output/presentation.pptx`)
+- `--entry <file>` — build the `.pptx` in memory from a JSX entry first (e.g. `src/ppt.tsx`)
+- `--out/-o <path>` — output file (single image) or directory (multiple slides; default: `output/preview/`)
+- `--slide/-s <spec>` — 1-based selector: `3` | `1-4` | `1,3,5` (default: all slides)
+- `--width/-w <px>` — CSS width of one slide (default: `1280`)
+- `--dpr <n>` — device pixel ratio (default: `2` → 2560px wide slides)
+- `--format <fmt>` — `jpeg` (default) | `png` | `webp`; when `--out` is an image file, its extension picks the format (`-o deck.png` writes PNG). `--quality <n>` for JPEG/WebP (default: 90)
+- `--long` — stitch selected slides into one image; `--columns <n>` (default 1 = vertical stack), `--gap <px>` (default 24), `--bg <hex>` (default `FFFFFF`, `none` = transparent)
+- `--font <file>` — extra font file (`.ttf`/`.otf`/`.woff`, repeatable); every font in `.fonts/` is registered automatically
+- `--cjk <lang>` — CJK fallback: `auto` | `sc` | `tc` | `hk` | `jp` | `kr` (default `auto`)
+- `--json` — machine-readable output (file, width, height, slides)
+
+The renderer is `@silurus/ooxml/node` on `@napi-rs/canvas`, the same engine as `web/index.html`. Keep that canvas backend: it is already used by `estimate-text.ts`, so measured text width and rendered text width come from the same implementation.
+
 ## NPM Scripts
 
-| Command             | Action                                                          |
-| ------------------- | --------------------------------------------------------------- |
-| `npm run dev`       | Dev server at `localhost:5173` (refresh browser to see changes) |
-| `npm run generate`  | Build `output/presentation.pptx`                                |
-| `npm run typecheck` | Type check, no emit                                             |
-| `npm run lint`      | Lint with oxlint                                                |
-| `npm run format`    | Format with oxfmt                                               |
+| Command              | Action                                                                           |
+| -------------------- | -------------------------------------------------------------------------------- |
+| `npm run dev`        | Dev server at `localhost:5173` (refresh browser to see changes)                  |
+| `npm run generate`   | Build `output/presentation.pptx`                                                 |
+| `npm run screenshot` | Rasterize `.pptx` → `output/preview/*.jpg` (pass `-- --long` for one long image) |
+| `npm run typecheck`  | Type check, no emit                                                              |
+| `npm run lint`       | Lint with oxlint                                                                 |
+| `npm run format`     | Format with oxfmt                                                                |
